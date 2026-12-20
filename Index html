@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buddy</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Row: 3 Columns -->
+  <main class="dashboard">
+
+    <!-- Left Column: Mood Check-in -->
+    <section class="column">
+      <div class="cloud-header">
+        <h2 class="font-slopes">MOOD CHECK-<br>IN</h2>
+      </div>
+      <div class="ribbon-card font-marykate">
+        <label class="mood-option">
+          <span>Exam mode</span>
+          <input type="radio" name="mood" value="exam">
+          <span class="circle"></span>
+        </label>
+
+        <label class="mood-option">
+          <span>Normal</span>
+          <input type="radio" name="mood" value="normal" checked>
+          <span class="circle"></span>
+        </label>
+
+        <label class="mood-option">
+          <span>Low energy</span>
+          <input type="radio" name="mood" value="low">
+          <span class="circle"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Middle Column: BUDDY + Pomodoro Timer + Quote -->
+    <section class="column center-col">
+      <div class="cloud-header main-logo">
+        <h1 class="font-lazydog">BUDDY</h1>
+      </div>
+
+      <div class="timer-card">
+        <div class="white-pill">
+          <h2 class="font-marykate">Pomodoro timer</h2>
+        </div>
+
+        <div class="time-box">
+          <span id="timer-display" class="font-futura">30:00 mins</span>
+        </div>
+
+        <div class="timer-buttons font-marykate">
+          <button id="start-btn" class="brown-btn">Start</button>
+          <button id="pause-btn" class="brown-btn">Pause</button>
+          <button id="reset-btn" class="brown-btn">Reset</button>
+        </div>
+      </div>
+
+      <p class="quote-text font-slopes">"Consistency is key"</p>
+    </section>
+
+    <!-- Right Column: To-Do List -->
+    <section class="column">
+      <div class="cloud-header">
+        <h2 class="font-slopes">TO-DO</h2>
+      </div>
+      <div class="todo-card font-marykate">
+        <ul id="todo-list"></ul>
+
+        <div id="add-input-box" class="hidden">
+          <input type="text" id="new-task-input" placeholder="Type new task...">
+          <button id="save-task-btn" class="brown-btn small">Add</button>
+        </div>
+
+        <!-- Diamond '+' Button -->
+        <button id="plus-btn" class="diamond-btn" title="Add new task">
+          <span>+</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Row: Exam & Holiday Countdown Arrows -->
+  <footer class="bottom-bar font-marykate">
+
+    <!-- Left Arrow: Exam Countdown -->
+    <div class="arrow-wrapper">
+      <div class="arrow-body">
+        <span>Exam countdown</span>
+        <div class="days-box">
+          <input type="number" id="exam-days-input" min="0" max="999" value="5">
+          <span>days</span>
+        </div>
+      </div>
+      <div class="arrow-head"></div>
+    </div>
+
+    <!-- Right Arrow: Holiday Countdown -->
+    <div class="arrow-wrapper">
+      <div class="arrow-body">
+        <span>Holiday countdown</span>
+        <div class="days-box">
+          <input type="number" id="holiday-days-input" min="0" max="999" value="5">
+          <span>days</span>
+        </div>
+      </div>
+      <div class="arrow-head"></div>
+    </div>
+
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
