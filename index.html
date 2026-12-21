@@ -1,19 +1,18 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Buddy — Study Companion</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Geo&family=League+Spartan:wght@700;800&family=Short+Stack&display=swap">
+
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="canvas-board">
     <!-- Subtle Top-Right Grades Button -->
     <div class="utility-bar">
-      <button class="mini-stitched-btn" onclick="openGradesModal()"> My Grades</button>
+      <button class="mini-stitched-btn" onclick="openGradesModal()">📊 My Grades</button>
     </div>
 
     <!-- TOP 3-COLUMN SECTION -->
@@ -83,7 +82,7 @@
           <button class="sparkle-plus-btn" onclick="toggleAddForm()" title="Add a task">
             <svg viewBox="0 0 60 60" width="42" height="42">
               <path d="M30 2 C34 20 40 26 58 30 C40 34 34 40 30 58 C26 40 20 34 2 30 C20 26 26 20 30 2 Z" fill="#705438"/>
-              <text x="30" y="36" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold" font-family="Nunito, sans-serif">+</text>
+              <text x="30" y="36" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold" font-family="Short Stack, cursive">+</text>
             </svg>
           </button>
 
@@ -163,8 +162,8 @@
       </div>
     </div>
   </div>
-  <!-- Gentle Grade Prompt Toast -->
-    <!-- Center-Screen Grade Prompt Modal -->
+
+  <!-- MODAL 3: CENTER-SCREEN GRADE PROMPT POP-UP -->
   <div id="grade-prompt-toast" class="modal-backdrop" style="display:none;">
     <div class="grade-center-modal">
       <button class="close-x top-right-x" onclick="dismissGradeToast()">✕</button>
@@ -178,8 +177,8 @@
     </div>
   </div>
 
-
   <script src="script.js"></script>
 </body>
 </html>
 
+ 
