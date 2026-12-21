@@ -1,4 +1,4 @@
-// --- DEFAULT SAMPLE DATA (Matches your Canva prototype + extra tasks for demoing) ---
+// --- DEFAULT SAMPLE DATA ---
 const DEFAULT_SUBJECTS = [
   { name: "Math", score: 64 },
   { name: "Science", score: 76 },
@@ -37,14 +37,14 @@ const MOOD_SETTINGS = {
   }
 };
 
-// --- LOAD SAVED STATE FROM localStorage ---
+// --- APP STATE ---
 let subjects = JSON.parse(localStorage.getItem("buddy_subjects")) || [...DEFAULT_SUBJECTS];
 let tasks = JSON.parse(localStorage.getItem("buddy_tasks")) || [...DEFAULT_TASKS];
 let dates = JSON.parse(localStorage.getItem("buddy_dates")) || getDefaultDates();
 let currentMood = localStorage.getItem("buddy_mood") || "normal";
 let showAllTasks = false;
+let hasSeenGradePrompt = false;
 
-// Timer state
 let timeLeft = MOOD_SETTINGS[currentMood].minutes * 60;
 let timerInterval = null;
 let activeDateType = "exam";
@@ -67,19 +67,25 @@ function saveState() {
   localStorage.setItem("buddy_mood", currentMood);
 }
 
-// --- INITIALIZE ON LOAD ---
-window.addEventListener("DOMContentLoaded", () => {
+// --- INITIALIZE APP ---
+function initBuddy() {
   populateSubjectDropdown();
   updateMoodUI();
   updateTimerDisplay();
   renderTasks();
   updateCountdowns();
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initBuddy);
+} else {
+  initBuddy();
+}
 
 // --- MOOD CHECK-IN & DATA-DRIVEN PREDICTION ---
 function selectMood(mood) {
   currentMood = mood;
-  showAllTasks = false; // Automatically snap back to smart view
+  showAllTasks = false;
   saveState();
 
   pauseTimer();
@@ -88,6 +94,7 @@ function selectMood(mood) {
 
   updateMoodUI();
   renderTasks();
+  maybeShowGradeToast();
 }
 
 function updateMoodUI() {
@@ -96,8 +103,10 @@ function updateMoodUI() {
   });
 
   const cfg = MOOD_SETTINGS[currentMood];
-  document.getElementById("timer-label").textContent = cfg.label;
-  document.getElementById("quote-text").textContent = cfg.quote;
+  const timerLabel = document.getElementById("timer-label");
+  const quoteText = document.getElementById("quote-text");
+  if (timerLabel) timerLabel.textContent = cfg.label;
+  if (quoteText) quoteText.textContent = cfg.quote;
 }
 
 function getSubjectScore(subjectName) {
@@ -109,16 +118,13 @@ function getPrioritizedTasks() {
   const list = [...tasks];
 
   if (currentMood === "low") {
-    // Low Energy: highest-scoring subjects first (easy wins)
     return list.sort((a, b) => getSubjectScore(b.subject) - getSubjectScore(a.subject));
   }
 
   if (currentMood === "exam") {
-    // Exam Mode: lowest-scoring subjects first (needs most focus)
     return list.sort((a, b) => getSubjectScore(a.subject) - getSubjectScore(b.subject));
   }
 
-  // Normal Mode: balanced mix of strong and weak subjects
   const sorted = list.sort((a, b) => getSubjectScore(a.subject) - getSubjectScore(b.subject));
   const balanced = [];
   let left = 0;
@@ -139,6 +145,7 @@ function getPrioritizedTasks() {
 function renderTasks() {
   const listEl = document.getElementById("task-list");
   const toggleBtn = document.getElementById("toggle-all-btn");
+  if (!listEl) return;
 
   const prioritized = getPrioritizedTasks();
   const limit = MOOD_SETTINGS[currentMood].limit;
@@ -161,13 +168,15 @@ function renderTasks() {
     listEl.appendChild(li);
   });
 
-  if (prioritized.length > limit) {
-    toggleBtn.style.display = "inline-block";
-    toggleBtn.textContent = showAllTasks
-      ? `Back to smart view (${limit})`
-      : `Show all tasks (${prioritized.length})`;
-  } else {
-    toggleBtn.style.display = "none";
+  if (toggleBtn) {
+    if (prioritized.length > limit) {
+      toggleBtn.style.display = "inline-block";
+      toggleBtn.textContent = showAllTasks
+        ? `Back to smart view (${limit})`
+        : `Show all tasks (${prioritized.length})`;
+    } else {
+      toggleBtn.style.display = "none";
+    }
   }
 }
 
@@ -178,6 +187,7 @@ function toggleShowAllTasks() {
 
 function toggleAddForm() {
   const form = document.getElementById("inline-add-form");
+  if (!form) return;
   const isHidden = form.style.display === "none";
   form.style.display = isHidden ? "flex" : "none";
   if (isHidden) {
@@ -191,7 +201,7 @@ function addTask(e) {
   const select = document.getElementById("task-subject");
   const text = input.value.trim();
 
-  if (!text) return; // Prevent empty task bug
+  if (!text) return;
 
   tasks.push({
     id: Date.now(),
@@ -213,14 +223,15 @@ function completeTask(id) {
 
 // --- POMODORO TIMER + GENTLE CHIME ---
 function updateTimerDisplay() {
+  const display = document.getElementById("timer-display");
+  if (!display) return;
   const mins = Math.floor(timeLeft / 60);
   const secs = timeLeft % 60;
-  document.getElementById("timer-display").textContent =
-    `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} mins`;
+  display.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} mins`;
 }
 
 function startTimer() {
-  if (timerInterval !== null) return; // Prevent double-click speedup bug
+  if (timerInterval !== null) return;
   if (timeLeft <= 0) {
     timeLeft = MOOD_SETTINGS[currentMood].minutes * 60;
   }
@@ -253,7 +264,7 @@ function resetTimer() {
 function playGentleChime() {
   try {
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const notes = [523.25, 659.25]; // Soft C5 -> E5 chime
+    const notes = [523.25, 659.25];
 
     notes.forEach((freq, idx) => {
       const osc = audioCtx.createOscillator();
@@ -277,6 +288,7 @@ function playGentleChime() {
 // --- SUBJECT GRADES MODAL ---
 function populateSubjectDropdown() {
   const select = document.getElementById("task-subject");
+  if (!select) return;
   select.innerHTML = subjects
     .map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
     .join("");
@@ -296,6 +308,7 @@ function closeGradesModal() {
 
 function renderGradesList() {
   const list = document.getElementById("grades-list");
+  if (!list) return;
   list.innerHTML = "";
 
   subjects.forEach((sub, index) => {
@@ -350,4 +363,75 @@ function updateCountdowns() {
   updateSingleArrow("exam", dates.exam, "exam-days");
   updateSingleArrow("holiday", dates.holiday, "holiday-days");
 }
+function updateSingleArrow(type, dateStr, pillId) {
+  const pill = document.getElementById(pillId);
+  if (!pill) return;
+  if (!dateStr) {
+    pill.textContent = "Set date";
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(dateStr + "T00:00:00");
+  const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+
+  if (diffDays > 0) {
+    pill.textContent = `${diffDays} ${diffDays === 1 ? "day" : "days"}`;
+  } else if (diffDays === 0) {
+    pill.textContent = "Today!";
+  } else {
+    pill.textContent = "0 days";
+  }
+}
+
+function openDateModal(type) {
+  activeDateType = type;
+  document.getElementById("date-modal-title").textContent =
+    type === "exam" ? "Set Exam Date" : "Set Holiday Date";
+  document.getElementById("target-date-input").value = dates[type] || "";
+  document.getElementById("date-modal").style.display = "flex";
+}
+
+function closeDateModal() {
+  document.getElementById("date-modal").style.display = "none";
+}
+
+function saveTargetDate() {
+  const val = document.getElementById("target-date-input").value;
+  if (val) {
+    dates[activeDateType] = val;
+    saveState();
+    updateCountdowns();
+  }
+  closeDateModal();
+}
+
+function maybeShowGradeToast() {
+  if (hasSeenGradePrompt) return;
+  const toast = document.getElementById("grade-prompt-toast");
+  if (toast) toast.style.display = "flex";
+}
+
+function dismissGradeToast() {
+  hasSeenGradePrompt = true;
+  const toast = document.getElementById("grade-prompt-toast");
+  if (toast) toast.style.display = "none";
+}
+
+function openGradesFromToast() {
+  dismissGradeToast();
+  openGradesModal();
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+
+
+
+
 
