@@ -1,121 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Buddy</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buddy — Study Companion</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <!-- Top Row: 3 Columns -->
-  <main class="dashboard">
-
-    <!-- Left Column: Mood Check-in -->
-    <section class="column">
-      <div class="cloud-header">
-        <h2 class="font-slopes">MOOD CHECK-<br>IN</h2>
-      </div>
-      <div class="ribbon-card font-marykate">
-        <label class="mood-option">
-          <span>Exam mode</span>
-          <input type="radio" name="mood" value="exam">
-          <span class="circle"></span>
-        </label>
-
-        <label class="mood-option">
-          <span>Normal</span>
-          <input type="radio" name="mood" value="normal" checked>
-          <span class="circle"></span>
-        </label>
-
-        <label class="mood-option">
-          <span>Low energy</span>
-          <input type="radio" name="mood" value="low">
-          <span class="circle"></span>
-        </label>
-      </div>
-    </section>
-
-    <!-- Middle Column: BUDDY + Pomodoro Timer + Quote -->
-    <section class="column center-col">
-      <div class="cloud-header main-logo">
-        <h1 class="font-lazydog">BUDDY</h1>
-      </div>
-
-      <div class="timer-card">
-        <div class="white-pill">
-          <h2 class="font-marykate">Pomodoro timer</h2>
-        </div>
-
-        <div class="time-box">
-          <span id="timer-display" class="font-futura">30:00 mins</span>
-        </div>
-
-        <div class="timer-buttons font-marykate">
-          <button id="start-btn" class="brown-btn">Start</button>
-          <button id="pause-btn" class="brown-btn">Pause</button>
-          <button id="reset-btn" class="brown-btn">Reset</button>
-        </div>
-      </div>
-
-      <p class="quote-text font-slopes">"Consistency is key"</p>
-    </section>
-
-    <!-- Right Column: To-Do List -->
-    <section class="column">
-      <div class="cloud-header">
-        <h2 class="font-slopes">TO-DO</h2>
-      </div>
-      <div class="todo-card font-marykate">
-        <ul id="todo-list"></ul>
-
-        <div id="add-input-box" class="hidden">
-          <input type="text" id="new-task-input" placeholder="Type new task...">
-          <button id="save-task-btn" class="brown-btn small">Add</button>
-        </div>
-
-        <!-- Diamond '+' Button -->
-        <button id="plus-btn" class="diamond-btn" title="Add new task">
-          <span>+</span>
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Bottom Row: Exam & Holiday Countdown Arrows -->
-  <footer class="bottom-bar font-marykate">
-
-    <!-- Left Arrow: Exam Countdown -->
-    <div class="arrow-wrapper">
-      <div class="arrow-body">
-        <span>Exam countdown</span>
-        <div class="days-box">
-          <input type="number" id="exam-days-input" min="0" max="999" value="5">
-          <span>days</span>
-        </div>
-      </div>
-      <div class="arrow-head"></div>
+  <div class="canvas-board">
+    <!-- Subtle Top-Right Grades Button -->
+    <div class="utility-bar">
+      <button class="mini-stitched-btn" onclick="openGradesModal()"> My Grades</button>
     </div>
 
-    <!-- Right Arrow: Holiday Countdown -->
-    <div class="arrow-wrapper">
-      <div class="arrow-body">
-        <span>Holiday countdown</span>
-        <div class="days-box">
-          <input type="number" id="holiday-days-input" min="0" max="999" value="5">
-          <span>days</span>
+    <!-- TOP 3-COLUMN SECTION -->
+    <main class="top-columns">
+      <!-- LEFT: MOOD CHECK-IN -->
+      <section class="col-mood">
+        <div class="cloud-wrap">
+          <svg class="cloud-svg" viewBox="0 0 260 115" aria-hidden="true">
+            <path d="M25,105 C8,105 5,78 22,68 C16,42 45,25 68,36 C78,10 125,6 142,30 C168,14 205,28 205,56 C235,58 248,92 225,105 Z" />
+          </svg>
+          <div class="cloud-text two-line">MOOD CHECK-<br>IN</div>
+        </div>
+
+        <div class="ribbon-card">
+          <button class="mood-row" data-mood="exam" onclick="selectMood('exam')">
+            <span>Exam mode</span>
+            <span class="brown-circle"></span>
+          </button>
+          <button class="mood-row active" data-mood="normal" onclick="selectMood('normal')">
+            <span>Normal</span>
+            <span class="brown-circle"></span>
+          </button>
+          <button class="mood-row" data-mood="low" onclick="selectMood('low')">
+            <span>Low energy</span>
+            <span class="brown-circle"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CENTER: BUDDY & POMODORO TIMER -->
+      <section class="col-center">
+        <div class="buddy-cloud">
+          <h1>BUDDY</h1>
+        </div>
+
+        <div class="timer-box">
+          <div class="white-pill-label" id="timer-label">Pomodoro timer</div>
+          <div class="timer-screen" id="timer-display">25:00 mins</div>
+          <div class="timer-btn-row">
+            <button class="brown-pill-btn" onclick="startTimer()">Start</button>
+            <button class="brown-pill-btn" onclick="pauseTimer()">Pause</button>
+            <button class="brown-pill-btn" onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: TO-DO -->
+      <section class="col-todo">
+        <div class="cloud-wrap">
+          <svg class="cloud-svg" viewBox="0 0 260 110" aria-hidden="true">
+            <path d="M25,100 C8,100 6,74 24,65 C20,40 48,25 70,36 C82,12 126,10 142,32 C166,16 202,30 202,56 C232,58 245,88 222,100 Z" />
+          </svg>
+          <div class="cloud-text">TO-DO</div>
+        </div>
+
+        <div class="oval-todo-card">
+          <ul id="task-list" class="canva-task-list"></ul>
+
+          <!-- Inline Add Task Input (toggled by sparkle + button) -->
+          <form id="inline-add-form" class="inline-add-form" style="display:none;" onsubmit="addTask(event)">
+            <input type="text" id="task-input" placeholder="New task..." maxlength="45" />
+            <select id="task-subject"></select>
+            <button type="submit" class="mini-save-btn">Add</button>
+          </form>
+
+          <!-- 4-Point Sparkle + Button -->
+          <button class="sparkle-plus-btn" onclick="toggleAddForm()" title="Add a task">
+            <svg viewBox="0 0 60 60" width="42" height="42">
+              <path d="M30 2 C34 20 40 26 58 30 C40 34 34 40 30 58 C26 40 20 34 2 30 C20 26 26 20 30 2 Z" fill="#705438"/>
+              <text x="30" y="36" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="bold" font-family="Nunito, sans-serif">+</text>
+            </svg>
+          </button>
+
+          <!-- Two-way Show All Tasks Toggle -->
+          <button id="toggle-all-btn" class="show-all-link" style="display:none;" onclick="toggleShowAllTasks()">
+            Show all tasks
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM ROW: ARROWS & QUOTE -->
+    <footer class="bottom-row">
+      <!-- Left Arrow: Exam Countdown -->
+      <div class="arrow-wrapper" onclick="openDateModal('exam')" title="Click to set Exam Date">
+        <svg class="arrow-svg" viewBox="0 0 360 120" preserveAspectRatio="none">
+          <polygon points="8,30 245,30 245,8 350,60 245,112 245,90 8,90" />
+        </svg>
+        <div class="arrow-content">
+          <span>Exam countdown</span>
+          <span class="white-days-pill" id="exam-days">5 days</span>
         </div>
       </div>
-      <div class="arrow-head"></div>
-    </div>
 
-  </footer>
+      <!-- Center Quote -->
+      <div class="quote-box">
+        <p id="quote-text">“Consistency is key”</p>
+        <div class="dotted-line"></div>
+      </div>
+
+      <!-- Right Arrow: Holiday Countdown -->
+      <div class="arrow-wrapper" onclick="openDateModal('holiday')" title="Click to set Holiday Date">
+        <svg class="arrow-svg" viewBox="0 0 360 120" preserveAspectRatio="none">
+          <polygon points="8,30 245,30 245,8 350,60 245,112 245,90 8,90" />
+        </svg>
+        <div class="arrow-content">
+          <span>Holiday countdown</span>
+          <span class="white-days-pill" id="holiday-days">5 days</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: SUBJECT GRADES (For Smart Prediction) -->
+  <div id="grades-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2>My Subject Marks</h2>
+        <button class="close-x" onclick="closeGradesModal()">✕</button>
+      </div>
+      <p class="modal-desc">
+        <strong>Exam mode</strong> prioritizes your lowest-scoring subjects; <strong>Low energy</strong> picks your highest-scoring subjects!
+      </p>
+      <div id="grades-list" class="grades-list"></div>
+      <form class="add-sub-row" onsubmit="addSubject(event)">
+        <input type="text" id="new-sub-name" placeholder="Subject (e.g. Hindi)" maxlength="22" />
+        <input type="number" id="new-sub-score" placeholder="%" min="0" max="100" />
+        <button type="submit" class="brown-pill-btn small">+ Add</button>
+      </form>
+      <div class="modal-actions">
+        <button class="brown-pill-btn" onclick="closeGradesModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AUTOMATIC DATE PICKER -->
+  <div id="date-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card small">
+      <div class="modal-top">
+        <h2 id="date-modal-title">Set Date</h2>
+        <button class="close-x" onclick="closeDateModal()">✕</button>
+      </div>
+      <p class="modal-desc">Pick the date once—Buddy automatically counts down every day.</p>
+      <input type="date" id="target-date-input" class="canva-date-input" />
+      <div class="modal-actions">
+        <button class="brown-pill-btn" onclick="saveTargetDate()">Save Date</button>
+      </div>
+    </div>
+  </div>
+  <!-- Gentle Grade Prompt Toast -->
+    <!-- Center-Screen Grade Prompt Modal -->
+  <div id="grade-prompt-toast" class="modal-backdrop" style="display:none;">
+    <div class="grade-center-modal">
+      <button class="close-x top-right-x" onclick="dismissGradeToast()">✕</button>
+      <div class="modal-badge">✨ SMART PREDICTION</div>
+      <h3>Personalize Your Study Plan!</h3>
+      <p>Fill in your subject marks so Buddy can predict your easiest and hardest tasks—or keep testing with our sample grades.</p>
+      <div class="center-modal-btns">
+        <button class="green-pill-btn" onclick="openGradesFromToast()">Fill in My Grades</button>
+        <button class="brown-pill-btn" onclick="dismissGradeToast()">Use Sample Ones</button>
+      </div>
+    </div>
+  </div>
+
 
   <script src="script.js"></script>
 </body>
 </html>
+
