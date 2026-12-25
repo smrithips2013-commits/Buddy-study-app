@@ -45,7 +45,8 @@ let currentMood = localStorage.getItem("buddy_mood") || "normal";
 let showAllTasks = false;
 let hasSeenGradePrompt = false;
 
-let timeLeft = MOOD_SETTINGS[currentMood].minutes * 60;
+let savedTimeLeft = localStorage.getItem("buddy_timer_left");
+let timeLeft = savedTimeLeft !== null ? Number(savedTimeLeft) : MOOD_SETTINGS[currentMood].minutes * 60;
 let timerInterval = null;
 let activeDateType = "exam";
 
@@ -67,11 +68,20 @@ function saveState() {
   localStorage.setItem("buddy_mood", currentMood);
 }
 
+function saveTimerState(endTime, remainingSecs) {
+  if (endTime) {
+    localStorage.setItem("buddy_timer_end", String(endTime));
+  } else {
+    localStorage.removeItem("buddy_timer_end");
+  }
+  localStorage.setItem("buddy_timer_left", String(remainingSecs));
+}
+
 // --- INITIALIZE APP ---
 function initBuddy() {
   populateSubjectDropdown();
   updateMoodUI();
-  updateTimerDisplay();
+  restoreTimerIfRunning();
   renderTasks();
   updateCountdowns();
 }
@@ -90,6 +100,7 @@ function selectMood(mood) {
 
   pauseTimer();
   timeLeft = MOOD_SETTINGS[mood].minutes * 60;
+  saveTimerState(null, timeLeft);
   updateTimerDisplay();
 
   updateMoodUI();
@@ -221,13 +232,36 @@ function completeTask(id) {
   renderTasks();
 }
 
-// --- POMODORO TIMER + GENTLE CHIME ---
+// --- POMODORO TIMER + GENTLE CHIME (ACCURATE ACROSS TABS) ---
 function updateTimerDisplay() {
   const display = document.getElementById("timer-display");
   if (!display) return;
   const mins = Math.floor(timeLeft / 60);
   const secs = timeLeft % 60;
-  display.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} mins`;
+  const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  display.textContent = `${formatted} mins`;
+
+  if (timerInterval !== null) {
+    document.title = `(${formatted}) Buddy — Study Companion`;
+  } else {
+    document.title = "Buddy — Study Companion";
+  }
+}
+
+function tickTimer(endTime) {
+  const remainingMs = endTime - Date.now();
+  timeLeft = Math.max(0, Math.ceil(remainingMs / 1000));
+  updateTimerDisplay();
+
+  if (timeLeft <= 0) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    saveTimerState(null, 0);
+    playGentleChime();
+    const display = document.getElementById("timer-display");
+    if (display) display.textContent = "Done! 🎉";
+    document.title = "Done! 🎉 Buddy — Study Companion";
+  }
 }
 
 function startTimer() {
@@ -236,16 +270,11 @@ function startTimer() {
     timeLeft = MOOD_SETTINGS[currentMood].minutes * 60;
   }
 
-  timerInterval = setInterval(() => {
-    timeLeft--;
-    updateTimerDisplay();
+  const endTime = Date.now() + timeLeft * 1000;
+  saveTimerState(endTime, timeLeft);
 
-    if (timeLeft <= 0) {
-      pauseTimer();
-      playGentleChime();
-      document.getElementById("timer-display").textContent = "Done! 🎉";
-    }
-  }, 1000);
+  tickTimer(endTime);
+  timerInterval = setInterval(() => tickTimer(endTime), 250);
 }
 
 function pauseTimer() {
@@ -253,13 +282,42 @@ function pauseTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
   }
+  saveTimerState(null, timeLeft);
+  updateTimerDisplay();
 }
 
 function resetTimer() {
   pauseTimer();
   timeLeft = MOOD_SETTINGS[currentMood].minutes * 60;
+  saveTimerState(null, timeLeft);
   updateTimerDisplay();
 }
+
+function restoreTimerIfRunning() {
+  const storedEnd = Number(localStorage.getItem("buddy_timer_end"));
+  if (storedEnd) {
+    const remainingMs = storedEnd - Date.now();
+    if (remainingMs > 0) {
+      timeLeft = Math.ceil(remainingMs / 1000);
+      timerInterval = setInterval(() => tickTimer(storedEnd), 250);
+      tickTimer(storedEnd);
+    } else {
+      timeLeft = 0;
+      saveTimerState(null, 0);
+      const display = document.getElementById("timer-display");
+      if (display) display.textContent = "Done! 🎉";
+    }
+  } else {
+    updateTimerDisplay();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && timerInterval !== null) {
+    const storedEnd = Number(localStorage.getItem("buddy_timer_end"));
+    if (storedEnd) tickTimer(storedEnd);
+  }
+});
 
 function playGentleChime() {
   try {
@@ -289,9 +347,13 @@ function playGentleChime() {
 function populateSubjectDropdown() {
   const select = document.getElementById("task-subject");
   if (!select) return;
-  select.innerHTML = subjects
-    .map((s) => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`)
-    .join("");
+  select.innerHTML = "";
+  subjects.forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s.name;
+    opt.textContent = s.name;
+    select.appendChild(opt);
+  });
 }
 
 function openGradesModal() {
@@ -314,13 +376,36 @@ function renderGradesList() {
   subjects.forEach((sub, index) => {
     const row = document.createElement("div");
     row.className = "grade-item";
-    row.innerHTML = `
-      <span>${escapeHtml(sub.name)}</span>
-      <div>
-        <input type="number" min="0" max="100" value="${sub.score}" onchange="updateScore(${index}, this.value)" /> %
-        ${subjects.length > 1 ? `<button class="del-sub" onclick="removeSubject(${index})">✕</button>` : ""}
-      </div>
-    `;
+
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = sub.name;
+
+    const rightDiv = document.createElement("div");
+
+    const scoreInput = document.createElement("input");
+    scoreInput.type = "number";
+    scoreInput.min = "0";
+    scoreInput.max = "100";
+    scoreInput.value = sub.score;
+    scoreInput.onchange = function () {
+      updateScore(index, this.value);
+    };
+
+    rightDiv.appendChild(scoreInput);
+    rightDiv.appendChild(document.createTextNode(" % "));
+
+    if (subjects.length > 1) {
+      const delBtn = document.createElement("button");
+      delBtn.className = "del-sub";
+      delBtn.textContent = "✕";
+      delBtn.onclick = function () {
+        removeSubject(index);
+      };
+      rightDiv.appendChild(delBtn);
+    }
+
+    row.appendChild(nameSpan);
+    row.appendChild(rightDiv);
     list.appendChild(row);
   });
 }
@@ -363,6 +448,7 @@ function updateCountdowns() {
   updateSingleArrow("exam", dates.exam, "exam-days");
   updateSingleArrow("holiday", dates.holiday, "holiday-days");
 }
+
 function updateSingleArrow(type, dateStr, pillId) {
   const pill = document.getElementById(pillId);
   if (!pill) return;
@@ -377,7 +463,7 @@ function updateSingleArrow(type, dateStr, pillId) {
   const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
 
   if (diffDays > 0) {
-    pill.textContent = `${diffDays} ${diffDays === 1 ? "day" : "days"}`;
+    pill.textContent = diffDays + " " + (diffDays === 1 ? "day" : "days");
   } else if (diffDays === 0) {
     pill.textContent = "Today!";
   } else {
@@ -430,8 +516,11 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+  
 
 
 
 
 
+      
+ 
