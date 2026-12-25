@@ -349,7 +349,7 @@ function populateSubjectDropdown() {
   if (!select) return;
   select.innerHTML = "";
   subjects.forEach((s) => {
-    const opt = document.createElement("option");
+const opt = document.createElement("option");
     opt.value = s.name;
     opt.textContent = s.name;
     select.appendChild(opt);
@@ -426,10 +426,17 @@ function addSubject(e) {
 
   if (!name || isNaN(score)) return;
 
-  subjects.push({
-    name,
-    score: Math.max(0, Math.min(100, score))
-  });
+  const clampedScore = Math.max(0, Math.min(100, score));
+  const existing = subjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
+
+  if (existing) {
+    existing.score = clampedScore;
+  } else {
+    subjects.push({
+      name,
+      score: clampedScore
+    });
+  }
 
   nameInput.value = "";
   scoreInput.value = "";
@@ -515,12 +522,3 @@ function escapeHtml(str) {
   div.textContent = str;
   return div.innerHTML;
 }
-
-  
-
-
-
-
-
-      
- 
