@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Buddy — Study Companion</title>
+   <title>Buddy — Study Companion</title>
    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Geo&family=League+Spartan:wght@700;800&family=Short+Stack&display=swap">
 
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+
   <div class="canvas-board">
-    <!-- Subtle Top-Right Grades Button -->
+    <!-- Subtle Top-Right Grades & Auth Bar -->
     <div class="utility-bar">
       <button class="mini-stitched-btn" onclick="openGradesModal()">📊 My Grades</button>
+      <button id="auth-bar-btn" class="mini-stitched-btn" onclick="handleAuthBarClick()">Sign In</button>
     </div>
 
     <!-- TOP 3-COLUMN SECTION -->
@@ -93,7 +95,6 @@
         </div>
       </section>
     </main>
-
     <!-- BOTTOM ROW: ARROWS & QUOTE -->
     <footer class="bottom-row">
       <!-- Left Arrow: Exam Countdown -->
@@ -136,6 +137,9 @@
       <p class="modal-desc">
         <strong>Exam mode</strong> prioritizes your lowest-scoring subjects; <strong>Low energy</strong> picks your highest-scoring subjects!
       </p>
+      <div id="guest-grade-note" class="guest-note-banner">
+        Testing with sample mode—edits work right away, or <button type="button" class="inline-signin-link" onclick="signInWithGoogle()">sign in</button> to save them permanently.
+      </div>
       <div id="grades-list" class="grades-list"></div>
       <form class="add-sub-row" onsubmit="addSubject(event)">
         <input type="text" id="new-sub-name" placeholder="Subject (e.g. Hindi)" maxlength="22" />
@@ -163,22 +167,26 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CENTER-SCREEN GRADE PROMPT POP-UP -->
+  <!-- MODAL 3: FIRST-TIME WELCOME POP-UP -->
   <div id="grade-prompt-toast" class="modal-backdrop" style="display:none;">
     <div class="grade-center-modal">
       <button class="close-x top-right-x" onclick="dismissGradeToast()">✕</button>
-      <div class="modal-badge">✨ SMART PREDICTION</div>
-      <h3>Personalize Your Study Plan!</h3>
-      <p>Fill in your subject marks so Buddy can predict your easiest and hardest tasks—or keep testing with our sample grades.</p>
-      <div class="center-modal-btns">
-        <button class="green-pill-btn" onclick="openGradesFromToast()">Fill in My Grades</button>
-        <button class="brown-pill-btn" onclick="dismissGradeToast()">Use Sample Ones</button>
+      <div class="modal-badge">✨ STUDY COMPANION</div>
+      <h3>Welcome to Buddy ✨</h3>
+      <p>Jump right in with sample grades, or sign in to save your tasks, marks, and countdowns.</p>
+      <div class="welcome-choice-stack">
+        <button class="brown-pill-btn welcome-choice-btn" onclick="dismissGradeToast()">
+          <span class="choice-title">Try with Sample Grades</span>
+          <span class="choice-sub">Explore right away—no sign-in needed</span>
+        </button>
+        <button class="green-pill-btn welcome-choice-btn" onclick="signInWithGoogle()">
+          <span class="choice-title">Sign in with Google</span>
+          <span class="choice-sub">Save your data &amp; personalize your study plan</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
-
- 
