@@ -1,3 +1,24 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+// --- FIREBASE SETUP ---
+const firebaseConfig = {
+  apiKey: "AIzaSyCptZkf0Tgd6WoEDAzWJzGjUcAEk9D6cRc",
+  authDomain: "buddy-cosmohacks.firebaseapp.com",
+  projectId: "buddy-cosmohacks",
+  storageBucket: "buddy-cosmohacks.firebasestorage.app",
+  messagingSenderId: "518907864850",
+  appId: "1:518907864850:web:ede88e776ee8bc25b4b5cb",
+  measurementId: "G-JHHTDDQ4EF"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const provider = new GoogleAuthProvider();
+
+let currentUser = null;
+
 // --- DEFAULT SAMPLE DATA ---
 const DEFAULT_SUBJECTS = [
   { name: "Math", score: 64 },
@@ -43,7 +64,6 @@ let tasks = JSON.parse(localStorage.getItem("buddy_tasks")) || [...DEFAULT_TASKS
 let dates = JSON.parse(localStorage.getItem("buddy_dates")) || getDefaultDates();
 let currentMood = localStorage.getItem("buddy_mood") || "normal";
 let showAllTasks = false;
-let hasSeenGradePrompt = false;
 
 let savedTimeLeft = localStorage.getItem("buddy_timer_left");
 let timeLeft = savedTimeLeft !== null ? Number(savedTimeLeft) : MOOD_SETTINGS[currentMood].minutes * 60;
@@ -61,11 +81,24 @@ function getDefaultDates() {
   };
 }
 
-function saveState() {
+async function saveState() {
   localStorage.setItem("buddy_subjects", JSON.stringify(subjects));
   localStorage.setItem("buddy_tasks", JSON.stringify(tasks));
   localStorage.setItem("buddy_dates", JSON.stringify(dates));
   localStorage.setItem("buddy_mood", currentMood);
+
+  if (currentUser) {
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), {
+        subjects,
+        tasks,
+        dates,
+        currentMood
+      }, { merge: true });
+    } catch (err) {
+      console.error("Error syncing to Firestore:", err);
+    }
+  }
 }
 
 function saveTimerState(endTime, remainingSecs) {
@@ -77,6 +110,74 @@ function saveTimerState(endTime, remainingSecs) {
   localStorage.setItem("buddy_timer_left", String(remainingSecs));
 }
 
+// --- FIREBASE AUTH & FIRST-TIME WELCOME MODAL ---
+function updateAuthUI() {
+  const authBtn = document.getElementById("auth-bar-btn");
+  const guestNote = document.getElementById("guest-grade-note");
+
+  if (currentUser) {
+    const firstName = currentUser.displayName ? currentUser.displayName.split(" ")[0] : "Account";
+    if (authBtn) authBtn.textContent = `Sign Out (${firstName})`;
+    if (guestNote) guestNote.style.display = "none";
+  } else {
+    if (authBtn) authBtn.textContent = "Sign In";
+    if (guestNote) guestNote.style.display = "block";
+  }
+}
+
+async function signInWithGoogle() {
+  try {
+    localStorage.setItem("buddy_seen_welcome", "true");
+    const toast = document.getElementById("grade-prompt-toast");
+    if (toast) toast.style.display = "none";
+    await signInWithPopup(auth, provider);
+  } catch (err) {
+    console.error("Google sign-in error:", err);
+  }
+}
+
+async function handleAuthBarClick() {
+  if (currentUser) {
+    await signOut(auth);
+  } else {
+    await signInWithGoogle();
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  updateAuthUI();
+
+  if (user) {
+    try {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data.subjects)) subjects = data.subjects;
+        if (Array.isArray(data.tasks)) tasks = data.tasks;
+        if (data.dates) dates = data.dates;
+        if (data.currentMood) currentMood = data.currentMood;
+      } else {
+        await saveState();
+      }
+      populateSubjectDropdown();
+      updateMoodUI();
+      renderTasks();
+      updateCountdowns();
+      if (document.getElementById("grades-modal").style.display === "flex") {
+        renderGradesList();
+      }
+    } catch (err) {
+      console.error("Error loading user data:", err);
+    }
+  } else {
+    if (!localStorage.getItem("buddy_seen_welcome")) {
+      const toast = document.getElementById("grade-prompt-toast");
+      if (toast) toast.style.display = "flex";
+    }
+  }
+});
+
 // --- INITIALIZE APP ---
 function initBuddy() {
   populateSubjectDropdown();
@@ -84,6 +185,7 @@ function initBuddy() {
   restoreTimerIfRunning();
   renderTasks();
   updateCountdowns();
+  updateAuthUI();
 }
 
 if (document.readyState === "loading") {
@@ -91,7 +193,6 @@ if (document.readyState === "loading") {
 } else {
   initBuddy();
 }
-
 // --- MOOD CHECK-IN & DATA-DRIVEN PREDICTION ---
 function selectMood(mood) {
   currentMood = mood;
@@ -105,7 +206,6 @@ function selectMood(mood) {
 
   updateMoodUI();
   renderTasks();
-  maybeShowGradeToast();
 }
 
 function updateMoodUI() {
@@ -349,7 +449,7 @@ function populateSubjectDropdown() {
   if (!select) return;
   select.innerHTML = "";
   subjects.forEach((s) => {
-const opt = document.createElement("option");
+    const opt = document.createElement("option");
     opt.value = s.name;
     opt.textContent = s.name;
     select.appendChild(opt);
@@ -455,7 +555,6 @@ function updateCountdowns() {
   updateSingleArrow("exam", dates.exam, "exam-days");
   updateSingleArrow("holiday", dates.holiday, "holiday-days");
 }
-
 function updateSingleArrow(type, dateStr, pillId) {
   const pill = document.getElementById(pillId);
   if (!pill) return;
@@ -500,21 +599,10 @@ function saveTargetDate() {
   closeDateModal();
 }
 
-function maybeShowGradeToast() {
-  if (hasSeenGradePrompt) return;
-  const toast = document.getElementById("grade-prompt-toast");
-  if (toast) toast.style.display = "flex";
-}
-
 function dismissGradeToast() {
-  hasSeenGradePrompt = true;
+  localStorage.setItem("buddy_seen_welcome", "true");
   const toast = document.getElementById("grade-prompt-toast");
   if (toast) toast.style.display = "none";
-}
-
-function openGradesFromToast() {
-  dismissGradeToast();
-  openGradesModal();
 }
 
 function escapeHtml(str) {
@@ -522,3 +610,25 @@ function escapeHtml(str) {
   div.textContent = str;
   return div.innerHTML;
 }
+
+// --- EXPOSE FUNCTIONS TO INLINE HTML ONCLICK HANDLERS ---
+Object.assign(window, {
+  selectMood,
+  startTimer,
+  pauseTimer,
+  resetTimer,
+  toggleAddForm,
+  addTask,
+  completeTask,
+  toggleShowAllTasks,
+  openDateModal,
+  closeDateModal,
+  saveTargetDate,
+  openGradesModal,
+  closeGradesModal,
+  addSubject,
+  removeSubject,
+  dismissGradeToast,
+  signInWithGoogle,
+  handleAuthBarClick
+});
