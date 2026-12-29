@@ -1,3 +1,4 @@
+@import url('https://googleapis.comcss2?family=Chewy&family=Geo&family=League+Spartan:wght@700;800&family=Short+Stack&display=swap');
 :root {
   --sage-bg: #7eb78a;
   --kraft-tan: #cbb288;
@@ -640,5 +641,60 @@ body {
 
 .green-pill-btn:hover {
   transform: translateY(-2px);
+}
+/* --- ADDITIONS FOR WELCOME MODAL & AUTH BAR --- */
+.utility-bar {
+  gap: 8px;
+}
+
+.guest-note-banner {
+  background: rgba(255, 255, 255, 0.72);
+  border: 2px dashed var(--olive-text);
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  color: var(--dark-brown);
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+.inline-signin-link {
+  background: transparent;
+  border: none;
+  color: var(--olive-text);
+  font-family: 'Short Stack', cursive;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.welcome-choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.welcome-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 20px;
+  padding: 10px 16px;
+  line-height: 1.25;
+}
+
+.choice-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.choice-sub {
+  font-size: 0.8rem;
+  opacity: 0.92;
+  margin-top: 2px;
 }
 
