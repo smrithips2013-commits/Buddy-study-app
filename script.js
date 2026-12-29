@@ -138,11 +138,16 @@ async function signInWithGoogle() {
 
 async function handleAuthBarClick() {
   if (currentUser) {
+    const firstName = currentUser.displayName ? currentUser.displayName.split(" ")[0] : "your account";
+    if (!confirm(`Sign out of ${firstName}? Your saved grades and tasks are safely stored in the cloud.`)) {
+      return;
+    }
     await signOut(auth);
   } else {
     await signInWithGoogle();
   }
 }
+
 
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
