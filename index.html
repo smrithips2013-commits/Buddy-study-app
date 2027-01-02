@@ -12,11 +12,16 @@
 
   <div class="canvas-board">
     <!-- Subtle Top-Right Grades & Auth Bar -->
-    <div class="utility-bar">
-      <button class="mini-stitched-btn" onclick="openGradesModal()">📊 My Grades</button>
-      <button id="auth-bar-btn" class="mini-stitched-btn" onclick="handleAuthBarClick()">Sign In</button>
+        <div class="utility-bar">
+      <div class="utility-group">
+        <button class="mini-stitched-btn" onclick="openRoutineModal()">🗓️ Routine</button>
+        <button class="mini-stitched-btn" onclick="openSyllabusModal()">📚 Syllabus</button>
+      </div>
+      <div class="utility-group">
+        <button class="mini-stitched-btn" onclick="openGradesModal()">📊 My Grades</button>
+        <button id="auth-bar-btn" class="mini-stitched-btn" onclick="handleAuthBarClick()">Sign In</button>
+      </div>
     </div>
-
     <!-- TOP 3-COLUMN SECTION -->
     <main class="top-columns">
       <!-- LEFT: MOOD CHECK-IN -->
@@ -41,6 +46,23 @@
             <span>Low energy</span>
             <span class="brown-circle"></span>
           </button>
+        </div>
+              <!-- COMPACT MINI HW / TASK TIMER -->
+        <div class="mini-hw-card">
+          <div class="mini-hw-top">
+            <span class="mini-hw-title"> Task timer</span>
+            <label class="mini-hw-set">
+              <input type="number" id="mini-mins-input" value="5" min="1" max="120" onchange="setMiniTimerMinutes(this.value)" title="Set minutes" />m
+            </label>
+          </div>
+          <div class="mini-hw-bottom">
+            <span class="mini-hw-screen" id="mini-timer-display">05:00</span>
+            <div class="mini-hw-controls">
+              <button class="mini-icon-btn" onclick="startMiniTimer()" title="Start">▶</button>
+              <button class="mini-icon-btn" onclick="pauseMiniTimer()" title="Pause">⏸</button>
+              <button class="mini-icon-btn" onclick="resetMiniTimer()" title="Restart">↺</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -77,6 +99,7 @@
           <form id="inline-add-form" class="inline-add-form" style="display:none;" onsubmit="addTask(event)">
             <input type="text" id="task-input" placeholder="New task..." maxlength="45" />
             <select id="task-subject"></select>
+                        <input type="date" id="task-due-date" title="Due date" required />
             <button type="submit" class="mini-save-btn">Add</button>
           </form>
 
@@ -186,7 +209,59 @@
       </div>
     </div>
   </div>
+  <!-- MODAL 4: SYLLABUS TRACKER -->
+  <div id="syllabus-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card wide-modal">
+      <div class="modal-top">
+        <h2>📚 Exam Syllabus Tracker</h2>
+        <button class="close-x" onclick="closeSyllabusModal()">✕</button>
+      </div>
+      <p class="modal-desc">Pick a test type to view or tick off chapters. Upcoming test dates automatically boost those subjects in your routine!</p>
 
+      <!-- 3-Column Test Type Grid -->
+      <div id="test-type-grid" class="test-type-grid"></div>
+
+      <!-- Add New Test Type Row -->
+      <form class="add-sub-row" onsubmit="addTestType(event)">
+        <input type="text" id="new-test-name" placeholder="New test (e.g. Unit Test 2)" maxlength="22" />
+        <input type="date" id="new-test-date" title="Exam date" />
+        <button type="submit" class="brown-pill-btn small">+ Test</button>
+      </form>
+
+      <!-- Active Test Header & Date Editor -->
+      <div id="active-test-header" class="active-test-bar"></div>
+
+      <!-- Bulk Add Chapters Form -->
+      <form class="bulk-chapter-form" onsubmit="addSyllabusChapters(event)">
+        <select id="syllabus-subject-select"></select>
+        <input type="text" id="syllabus-chapters-input" placeholder="Paste chapters separated by commas..." />
+        <button type="submit" class="green-pill-btn small">+ Add</button>
+      </form>
+
+      <!-- Chapters Grouped by Subject -->
+      <div id="syllabus-content" class="syllabus-content"></div>
+
+      <div class="modal-actions">
+        <button class="brown-pill-btn" onclick="closeSyllabusModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: AUTO-GENERATED TODAY'S ROUTINE -->
+  <div id="routine-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-card wide-modal">
+      <div class="modal-top">
+        <h2>🗓️ Today's Smart Routine</h2>
+        <button class="close-x" onclick="closeRoutineModal()">✕</button>
+      </div>
+      <p id="routine-subtitle" class="modal-desc"></p>
+      <div id="routine-list" class="routine-list"></div>
+      <div class="center-modal-btns" style="margin-top: 12px;">
+        <button class="green-pill-btn small" onclick="regenerateRoutine()">↻ Regenerate</button>
+        <button class="brown-pill-btn small" onclick="closeRoutineModal()">Done</button>
+      </div>
+    </div>
+  </div>
   <script type="module" src="script.js"></script>
 </body>
 </html>
