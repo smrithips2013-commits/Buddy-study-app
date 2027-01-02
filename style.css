@@ -1001,4 +1001,28 @@ body {
   opacity: 0.85;
   margin-top: 2px;
 }
+/* --- FINAL POLISH: SVG ICONS, DISTINCT AUTH BUTTON & BOTTOM TASK TIMER --- */
+.mini-stitched-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auth-stitched-btn {
+  background: var(--dark-brown);
+  color: var(--white);
+  border: 2px dashed var(--white);
+}
+
+.mini-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.85);
+}
+
+.bottom-task-timer {
+  margin-top: 0;
+  min-width: 245px;
+  padding: 12px 18px;
+}
 
