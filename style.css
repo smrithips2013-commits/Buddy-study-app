@@ -697,4 +697,308 @@ body {
   opacity: 0.92;
   margin-top: 2px;
 }
+/* --- ADDITIONS FOR SPLIT UTILITY BAR, MINI TIMER, SYLLABUS & ROUTINE --- */
+.utility-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.utility-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Mini Task Sprint Timer under Mood Check-In */
+.mini-hw-card {
+  background: var(--kraft-tan);
+  border: 2.5px dashed var(--white);
+  border-radius: 20px;
+  padding: 10px 14px;
+  margin-top: 12px;
+}
+
+.mini-hw-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.mini-hw-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--olive-text);
+}
+
+.mini-hw-set {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--dark-brown);
+}
+
+.mini-hw-set input {
+  width: 44px;
+  background: var(--white);
+  border: 1.5px solid var(--dark-brown);
+  border-radius: 8px;
+  padding: 1px 4px;
+  font-family: 'Short Stack', cursive;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--dark-brown);
+  margin-right: 2px;
+}
+
+.mini-hw-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mini-hw-screen {
+  background: var(--white);
+  color: var(--dark-brown);
+  font-family: 'League Spartan', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+.mini-hw-controls {
+  display: flex;
+  gap: 5px;
+}
+
+.mini-icon-btn {
+  background: var(--dark-brown);
+  color: var(--white);
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+}
+
+.mini-icon-btn:hover {
+  transform: scale(1.08);
+}
+
+/* Due date badge on To-Do items */
+.task-due-badge {
+  font-size: 0.72rem;
+  background: var(--dark-brown);
+  color: var(--white);
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.inline-add-form {
+  flex-wrap: wrap;
+}
+
+.inline-add-form input[type="date"] {
+  font-size: 0.8rem;
+  padding: 3px 6px;
+}
+
+/* Wide Modal for Syllabus & Routine */
+.modal-card.wide-modal {
+  max-width: 580px;
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+/* 3-Column Test Type Grid */
+.test-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 520px) {
+  .test-type-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.test-pill-btn {
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--olive-text);
+  border: 2px dashed var(--olive-text);
+  border-radius: 14px;
+  padding: 7px 8px;
+  font-family: 'Short Stack', cursive;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.test-pill-btn.active {
+  background: var(--dark-brown);
+  color: var(--white);
+  border-color: var(--white);
+}
+
+.active-test-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 14px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.active-test-bar input[type="date"] {
+  background: var(--white);
+  border: 1.5px solid var(--dark-brown);
+  border-radius: 8px;
+  padding: 2px 6px;
+  font-family: 'Short Stack', cursive;
+  font-size: 0.82rem;
+  color: var(--dark-brown);
+}
+
+.bulk-chapter-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.bulk-chapter-form select,
+.bulk-chapter-form input {
+  background: var(--white);
+  border: 2px solid var(--dark-brown);
+  border-radius: 12px;
+  padding: 5px 8px;
+  font-family: 'Short Stack', cursive;
+  font-size: 0.88rem;
+  color: var(--dark-brown);
+}
+
+.bulk-chapter-form input {
+  flex: 1;
+  min-width: 160px;
+}
+
+.green-pill-btn.small {
+  font-size: 0.9rem;
+  padding: 5px 14px;
+}
+
+.syllabus-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.syllabus-sub-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.syllabus-sub-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+  color: var(--dark-brown);
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.chapter-row.done .chapter-name {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.chapter-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--dark-brown);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.chapter-row.done .chapter-check {
+  background: var(--sage-bg);
+  border-color: var(--sage-bg);
+}
+
+/* Routine List Items */
+.routine-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.routine-item {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.routine-item.done {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.routine-time-badge {
+  background: var(--sage-bg);
+  color: var(--white);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.routine-reason {
+  font-size: 0.78rem;
+  color: var(--dark-brown);
+  opacity: 0.85;
+  margin-top: 2px;
+}
 
