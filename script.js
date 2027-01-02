@@ -431,8 +431,8 @@ function tickTimer(endTime) {
     saveTimerState(null, 0);
     playGentleChime();
     const display = document.getElementById("timer-display");
-    if (display) display.textContent = "Done! 🎉";
-    document.title = "Done! 🎉 Buddy — Study Companion";
+    if (display) display.textContent = "Done! ";
+    document.title = "Done!  Buddy — Study Companion";
   }
 }
 
@@ -477,7 +477,7 @@ function restoreTimerIfRunning() {
       timeLeft = 0;
       saveTimerState(null, 0);
       const display = document.getElementById("timer-display");
-      if (display) display.textContent = "Done! 🎉";
+      if (display) display.textContent = "Done!";
     }
   } else {
     updateTimerDisplay();
@@ -718,7 +718,7 @@ function startMiniTimer() {
       miniInterval = null;
       playGentleChime();
       const el = document.getElementById("mini-timer-display");
-      if (el) el.textContent = "Done! ⚡";
+      if (el) el.textContent = "Done! ";
     }
   }, 250);
 }
@@ -959,7 +959,7 @@ function generateSmartRoutine() {
       id: "r3",
       block: "10m Sprint",
       title: `${t2.text} (${t2.subject})`,
-      reason: `Use the ⚡ Task Sprint timer for a quick win`,
+      reason: `Use the Task Sprint timer for a quick win`,
       done: false
     });
   }
