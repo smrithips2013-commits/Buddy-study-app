@@ -11,17 +11,27 @@
 <body>
 
   <div class="canvas-board">
-    <!-- Subtle Top-Right Grades & Auth Bar -->
-        <div class="utility-bar">
+    <!-- Top Utility Bar -->
+    <div class="utility-bar">
       <div class="utility-group">
-        <button class="mini-stitched-btn" onclick="openRoutineModal()">🗓️ Routine</button>
-        <button class="mini-stitched-btn" onclick="openSyllabusModal()">📚 Syllabus</button>
+        <button class="mini-stitched-btn" onclick="openRoutineModal()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Routine
+        </button>
+        <button class="mini-stitched-btn" onclick="openSyllabusModal()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Syllabus
+        </button>
       </div>
       <div class="utility-group">
-        <button class="mini-stitched-btn" onclick="openGradesModal()">📊 My Grades</button>
-        <button id="auth-bar-btn" class="mini-stitched-btn" onclick="handleAuthBarClick()">Sign In</button>
+        <button class="mini-stitched-btn" onclick="openGradesModal()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          My Grades
+        </button>
+        <button id="auth-bar-btn" class="mini-stitched-btn auth-stitched-btn" onclick="handleAuthBarClick()">Sign In</button>
       </div>
     </div>
+
     <!-- TOP 3-COLUMN SECTION -->
     <main class="top-columns">
       <!-- LEFT: MOOD CHECK-IN -->
@@ -46,23 +56,6 @@
             <span>Low energy</span>
             <span class="brown-circle"></span>
           </button>
-        </div>
-              <!-- COMPACT MINI HW / TASK TIMER -->
-        <div class="mini-hw-card">
-          <div class="mini-hw-top">
-            <span class="mini-hw-title"> Task timer</span>
-            <label class="mini-hw-set">
-              <input type="number" id="mini-mins-input" value="5" min="1" max="120" onchange="setMiniTimerMinutes(this.value)" title="Set minutes" />m
-            </label>
-          </div>
-          <div class="mini-hw-bottom">
-            <span class="mini-hw-screen" id="mini-timer-display">05:00</span>
-            <div class="mini-hw-controls">
-              <button class="mini-icon-btn" onclick="startMiniTimer()" title="Start">▶</button>
-              <button class="mini-icon-btn" onclick="pauseMiniTimer()" title="Pause">⏸</button>
-              <button class="mini-icon-btn" onclick="resetMiniTimer()" title="Restart">↺</button>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -99,7 +92,7 @@
           <form id="inline-add-form" class="inline-add-form" style="display:none;" onsubmit="addTask(event)">
             <input type="text" id="task-input" placeholder="New task..." maxlength="45" />
             <select id="task-subject"></select>
-                        <input type="date" id="task-due-date" title="Due date" required />
+            <input type="date" id="task-due-date" title="Due date" required />
             <button type="submit" class="mini-save-btn">Add</button>
           </form>
 
@@ -118,7 +111,8 @@
         </div>
       </section>
     </main>
-    <!-- BOTTOM ROW: ARROWS & QUOTE -->
+
+    <!-- BOTTOM ROW: ARROWS & COMPACT TASK TIMER -->
     <footer class="bottom-row">
       <!-- Left Arrow: Exam Countdown -->
       <div class="arrow-wrapper" onclick="openDateModal('exam')" title="Click to set Exam Date">
@@ -131,10 +125,28 @@
         </div>
       </div>
 
-      <!-- Center Quote -->
-      <div class="quote-box">
-        <p id="quote-text">“Consistency is key”</p>
-        <div class="dotted-line"></div>
+      <!-- Center: Compact Task Timer -->
+      <div class="mini-hw-card bottom-task-timer">
+        <div class="mini-hw-top">
+          <span class="mini-hw-title">Task timer</span>
+          <label class="mini-hw-set">
+            <input type="number" id="mini-mins-input" value="5" min="1" max="120" onchange="setMiniTimerMinutes(this.value)" title="Set minutes" />m
+          </label>
+        </div>
+        <div class="mini-hw-bottom">
+          <span class="mini-hw-screen" id="mini-timer-display">05:00</span>
+          <div class="mini-hw-controls">
+            <button class="mini-icon-btn" onclick="startMiniTimer()" title="Start">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="#ffffff"><polygon points="6,4 20,12 6,20"/></svg>
+            </button>
+            <button class="mini-icon-btn" onclick="pauseMiniTimer()" title="Pause">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="#ffffff"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+            </button>
+            <button class="mini-icon-btn" onclick="resetMiniTimer()" title="Restart">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Right Arrow: Holiday Countdown -->
@@ -150,7 +162,7 @@
     </footer>
   </div>
 
-  <!-- MODAL 1: SUBJECT GRADES (For Smart Prediction) -->
+  <!-- MODAL 1: SUBJECT GRADES -->
   <div id="grades-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card">
       <div class="modal-top">
@@ -189,13 +201,12 @@
       </div>
     </div>
   </div>
-
-  <!-- MODAL 3: FIRST-TIME WELCOME POP-UP -->
+    <!-- MODAL 3: FIRST-TIME WELCOME POP-UP -->
   <div id="grade-prompt-toast" class="modal-backdrop" style="display:none;">
     <div class="grade-center-modal">
       <button class="close-x top-right-x" onclick="dismissGradeToast()">✕</button>
-      <div class="modal-badge">✨ STUDY COMPANION</div>
-      <h3>Welcome to Buddy ✨</h3>
+      <div class="modal-badge">STUDY COMPANION</div>
+      <h3>Welcome to Buddy</h3>
       <p>Jump right in with sample grades, or sign in to save your tasks, marks, and countdowns.</p>
       <div class="welcome-choice-stack">
         <button class="brown-pill-btn welcome-choice-btn" onclick="dismissGradeToast()">
@@ -209,11 +220,12 @@
       </div>
     </div>
   </div>
+
   <!-- MODAL 4: SYLLABUS TRACKER -->
   <div id="syllabus-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card wide-modal">
       <div class="modal-top">
-        <h2>📚 Exam Syllabus Tracker</h2>
+        <h2>Exam Syllabus Tracker</h2>
         <button class="close-x" onclick="closeSyllabusModal()">✕</button>
       </div>
       <p class="modal-desc">Pick a test type to view or tick off chapters. Upcoming test dates automatically boost those subjects in your routine!</p>
@@ -251,7 +263,7 @@
   <div id="routine-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-card wide-modal">
       <div class="modal-top">
-        <h2>🗓️ Today's Smart Routine</h2>
+        <h2>Today's Smart Routine</h2>
         <button class="close-x" onclick="closeRoutineModal()">✕</button>
       </div>
       <p id="routine-subtitle" class="modal-desc"></p>
@@ -262,6 +274,7 @@
       </div>
     </div>
   </div>
+
   <script type="module" src="script.js"></script>
 </body>
 </html>
